@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="version" content="2.00">
+<meta name="version" content="2.01">
 <meta name="description" content="같은 가열판에서 양이 다른 물을 함께 데우며 가열 곡선이 자라는 것을 보고, 끓기 시작한 시간과 끓는 온도를 견주는 중학교 과학 가상실험실">
 <meta property="og:title" content="송쌤과학 가상실험실 | 물의 양에 따른 끓는점 비교">
 <meta property="og:description" content="물의 양을 바꾸어 데우면 끓는 온도도 달라질까요? 두 비커를 함께 데우며 가열 곡선으로 확인해 보세요.">
@@ -2009,12 +2009,12 @@ function HeatView(host, o) {
   function build() {
     const r = host.getBoundingClientRect(); W = Math.max(260, Math.round(host.clientWidth || r.width)); H = Math.max(180, Math.round(host.clientHeight || r.height));
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.textContent = ''; P = {};
-    const small = W < 620 || H < 430, keep = o.reserve ? o.reserve(small) : 10, hasG = o.graph !== false, side = small && n === 1 && hasG;   // side: 좁은 화면의 비커 하나 — 비커 왼쪽, 그래프 오른쪽
-    const rigW = side ? Math.min(136, W * .35) : W, x0 = side ? rigW + 34 : small ? 40 : 60;
-    const x1 = W - (o.right ? o.right(small) : small ? 16 : 96), yb = H - keep - 22, gh = !n || side ? yb - (small ? 52 : 68) : small ? Math.max(74, H * .3) : H * .285;
-    const y0 = yb - gh, zoneB = side || !hasG ? H - keep : y0 - (small ? 22 : 26), zoneT = side ? 40 : small ? 6 : 12;
+    const small = W < 620 || H < 430, keep = o.reserve ? o.reserve(small) : 10, hasG = o.graph !== false, flat = n > 1 && hasG && H < 330 && W > 520, side = flat || small && n === 1 && hasG;   // side: 비커 왼쪽, 그래프 오른쪽(좁은 화면의 비커 하나, 또는 flat = 눕힌 휴대폰)
+    const rigW = flat ? W * .4 : side ? Math.min(136, W * .35) : W, x0 = side ? rigW + 34 : small ? 40 : 60;
+    const x1 = W - (flat ? (innerWidth > 760 ? 170 : 84) : o.right ? o.right(small) : small ? 16 : 96), yb = H - keep - 22, gh = !n || side ? yb - (flat ? 30 : small ? 52 : 68) : small ? Math.max(74, H * .3) : H * .285;
+    const y0 = yb - gh, zoneB = side || !hasG ? H - keep : y0 - (small ? 22 : 26), zoneT = flat ? 6 : side ? 40 : small ? 6 : 12;
     if (n) {
-      const rw = n > 1 ? 214 : 116, need = 160, s = Math.min((zoneB - zoneT) / need, (rigW - (side ? 8 : 20)) / rw), cx = side ? rigW / 2 + 2 : small && n > 1 ? Math.max(rw / 2 * s + 6, W / 2 - 46) : W / 2;
+      const rw = n > 1 ? 214 : 116, need = 160, s = Math.min((zoneB - zoneT) / need, (rigW - (side ? 8 : 20)) / rw), cx = side ? rigW / 2 + (flat ? 6 : 2) : small && n > 1 ? Math.max(rw / 2 * s + 6, W / 2 - 46) : W / 2;
       const py = zoneB - (side ? Math.max(0, (zoneB - zoneT - need * s) / 2) : 0) - 38 * s; geo = { s, cx, py, small };   // py: 가열판 윗면
       const bb = side ? py + 46 * s : zoneB + 8;
       E('rect', { x: 0, y: py + 14 * s, width: rigW, height: Math.max(0, bb - py - 14 * s), style: 'fill:var(--stage-bench)' }, svg);
@@ -2177,9 +2177,10 @@ const MINIS = {
   },
 };
 
-const APP_VERSION = '2.00', APP_DATE = '2026-12-27';
+const APP_VERSION = '2.01', APP_DATE = '2026-12-27';
 const UPDATES = [
-  { v: APP_VERSION, d: APP_DATE, t: ['화면을 새로 만들어 비커와 그래프를 함께 볼 수 있어요.', '물의 양을 고르고, 기록표와 탐구 질문 세 개를 쓸 수 있어요.', '시간을 실제 실험에 가까운 분 단위로 고쳤어요.'] },
+  { v: APP_VERSION, d: APP_DATE, t: ['휴대폰을 가로로 눕혀도 비커와 그래프가 나란히 크게 보여요.', '끓기 전의 작은 기포가 무엇인지 이론 책자에 더 자세히 적었어요.'] },
+  { v: '2.00', d: '2026-12-27', t: ['화면을 새로 만들어 비커와 그래프를 함께 볼 수 있어요.', '물의 양을 고르고, 기록표와 탐구 질문 세 개를 쓸 수 있어요.', '시간을 실제 실험에 가까운 분 단위로 고쳤어요.'] },
   { v: '1.00', d: '', t: ['물 50 mL와 100 mL의 가열 곡선을 견주는 첫 판이에요.'] },
 ];
 (() => {
@@ -2273,10 +2274,10 @@ const UPDATES = [
 
   /* ── 이론 책자 ── */
   const THEORY = [
-    ['끓는점', '', '<p class="def">액체가 끓는 동안 일정하게 유지되는 온도를 끓는점이라고 해요.</p><p>1기압에서 물의 끓는점은 <b>100 °C</b>예요. 물속에서 기포가 계속 생겨 올라오면 끓고 있는 거예요.</p>'],
+    ['끓는점', '', '<p class="def">액체가 끓는 동안 일정하게 유지되는 온도를 끓는점이라고 해요.</p><p>1기압에서 물의 끓는점은 <b>100 °C</b>예요. 물이 끓으면 물속에서 수증기 기포가 계속 생겨 올라와요.</p><p>끓기 전에 보이는 작은 기포는 물에 녹아 있던 공기가 빠져나온 거예요. 아직 끓는 것이 아니에요.</p>'],
     ['가열 곡선 읽기', 'one', '<ul><li><b>올라가는 부분</b> — 받은 열이 물의 온도를 높여요.</li><li><b>평평한 부분</b> — 물이 끓고 있어요. 받은 열이 액체를 기체로 바꾸는 데 쓰여서 온도가 더 오르지 않아요.</li></ul>'],
     ['물의 양과 끓는점', 'two', '<p>같은 불로 데우면 물의 양이 많을수록 온도가 천천히 올라 끓기 시작할 때까지 오래 걸려요. 데워야 할 물이 많기 때문이에요.</p><p>하지만 <b>끓는 온도는 물의 양과 관계없이 같아요.</b> 끓는 동안 물이 줄어들어도 온도는 그대로예요.</p>'],
-    ['끓는점은 물질의 특성', '', '<p>끓는점은 물질의 종류에 따라 달라요. 1기압에서 물은 100 °C, 에탄올은 약 78 °C예요. 같은 물질이면 양이 달라도 끓는점이 같으니, 끓는점으로 물질을 구별할 수 있어요.</p><p>다만 공기의 압력이 달라지면 끓는점도 달라져요. 높은 산에서는 압력이 낮아 물이 100 °C보다 낮은 온도에서 끓어요.</p>'],
+    ['끓는점은 물질의 특성', '', '<p>끓는점은 물질의 종류에 따라 달라요. 1기압에서 물은 100 °C, 에탄올은 약 78 °C예요. 압력이 같으면 같은 물질의 끓는점은 양이 달라도 같아요. 그래서 끓는점은 물질을 구별하는 데 쓸 수 있어요.</p><p>공기의 압력이 달라지면 끓는점도 달라져요. 높은 산에서는 압력이 낮아 물이 100 °C보다 낮은 온도에서 끓어요.</p>'],
   ];
   const theory = () => THEORY.map(c => `<article class="tcard"><h3>${c[0]}</h3>${c[1] ? `<figure class="fg" data-fig="${c[1]}"></figure>` : ''}${c[2]}</article>`).join('');
   function theoryFigs(body) { body.querySelectorAll('[data-fig]').forEach(f => { const two = f.dataset.fig === 'two'; HeatView(f, { series: two ? [50, 150] : [100], full: true, reserve: () => 10, right: () => 80, label: two ? '50 mL와 150 mL의 가열 곡선' : '물 100 mL의 가열 곡선' }).set({ t: 16, view: 16 }); }); }
@@ -2291,7 +2292,7 @@ const UPDATES = [
 
   const relay = () => { if (SS.screen() === 'lab') { if (!hv) mkView(); else hv.resize(); draw(); } else if (quest) quest.resize(); };
   function mkView() {
-    hv = HeatView($('#stage'), { rigs: v, xmax: Model.MAX, reserve: s => s ? 6 : 58, label: '같은 가열판 위의 두 비커와 가열 곡선', onVol: setVol, limit: () => t, onView: x => { if (on) { on = false; save(); } touched(); view = x >= t ? null : x; draw(); } });
+    hv = HeatView($('#stage'), { rigs: v, xmax: Model.MAX, reserve: s => s && innerWidth <= 760 ? 6 : 58, label: '같은 가열판 위의 두 비커와 가열 곡선', onVol: setVol, limit: () => t, onView: x => { if (on) { on = false; save(); } touched(); view = x >= t ? null : x; draw(); } });
   }
   SS.init({
     id: 'Comparison-of-boiling-points-of-water', title: '물의 양에 따른 끓는점 비교', file: '물의양에따른끓는점비교', version: APP_VERSION, date: APP_DATE, updates: UPDATES,
@@ -2300,7 +2301,7 @@ const UPDATES = [
     help: {
       how: '<ol><li>비커의 수면을 끌거나 아래 단추를 눌러 두 비커의 물의 양을 정해요.</li><li>‘가열하기’를 누르면 비커와 가열 곡선이 함께 움직여요. 화면의 1초가 실제 1분이에요.</li><li>그래프의 점을 끌면 그때의 비커와 온도를 다시 볼 수 있어요.</li><li>물이 끓으면 ‘기록하기’로 표에 남기고, 물의 양을 바꾸어 견주어 보세요.</li></ol><h3>실제 실험의 안전 약속</h3><ul><li>보안경과 실험복을 입고 긴 머리는 묶어요.</li><li>끓는 물의 김과 뜨거운 비커, 가열판에 손대지 않아요.</li><li>온도계가 비커 바닥에 닿지 않게 하고, 끓임쪽을 넣어 갑자기 끓어 넘치지 않게 해요.</li></ul>',
       keys: '<kbd>Space</kbd> 가열하기·멈추기 · 수면과 그래프의 점은 <kbd>←</kbd> <kbd>→</kbd>',
-      model: '<ul><li>두 비커가 1분에 받는 열이 같고, 밖으로 나가는 열은 없다고 보았어요.</li><li>처음 온도는 20 °C, 공기의 압력은 1기압이에요. 실제 교실에서는 압력에 따라 끓는 온도가 조금 다를 수 있어요.</li><li>끓기 시작하는 시간은 50 mL에 4분, 100 mL에 8분, 150 mL에 12분으로 정했어요. 실제 시간은 불의 세기에 따라 달라요.</li><li>끓는 동안에는 1분에 약 1.9 mL씩 줄어들어요.</li></ul>',
+      model: '<ul><li>두 비커의 물이 1분에 받는 열은 같다고 보았어요. 비커를 데우는 열과 밖으로 나가는 열은 계산하지 않았어요.</li><li>처음 온도는 20 °C, 공기의 압력은 1기압이에요. 실제 교실에서는 압력에 따라 끓는 온도가 조금 다를 수 있어요.</li><li>끓기 시작하는 시간은 50 mL에 4분, 100 mL에 8분, 150 mL에 12분으로 정했어요. 실제 시간은 불의 세기에 따라 달라요.</li><li>끓는 동안에는 1분에 약 1.9 mL씩 줄어들어요.</li></ul>',
       source: '<p>그림과 계산은 송쌤과학에서 만들었어요. 글꼴은 페이퍼로지(SIL Open Font License 1.1)예요.</p>',
     },
     capture: s => s === 'lab' && hv ? { svg: hv.svg, title: '물의 양에 따른 끓는점 비교', flashEl: $('#stage'),
