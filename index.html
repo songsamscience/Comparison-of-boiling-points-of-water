@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="version" content="2.10">
+<meta name="version" content="2.20">
 <meta name="description" content="같은 가열판에서 양이 다른 물을 함께 데우며 가열 곡선이 자라는 것을 보고, 끓기 시작한 시간과 끓는 온도를 견주는 중학교 과학 가상실험실">
 <meta property="og:title" content="송쌤과학 가상실험실 | 물의 양에 따른 끓는점 비교">
 <meta property="og:description" content="물의 양을 바꾸어 데우면 끓는 온도도 달라질까요? 두 비커를 함께 데우며 가열 곡선으로 확인해 보세요.">
@@ -195,7 +195,7 @@ fieldset.opts{margin:18px 0 0;padding:0;border:0}fieldset.opts legend{padding:0 
   .u8-copy{position:static}
   .toast{bottom:calc(var(--strip-h) + 14px + env(safe-area-inset-bottom))}
   .two-cols{grid-template-columns:1fr}
-  .drawer{width:100vw;height:88dvh;margin:auto 0 0;border-left:0;border-top:1px solid var(--line-1);border-radius:var(--r-3) var(--r-3) 0 0}
+  .drawer{width:100vw;max-width:none;height:88dvh;margin:auto 0 0;border-left:0;border-top:1px solid var(--line-1);border-radius:var(--r-3) var(--r-3) 0 0}
   .dialog-body{padding:16px 18px 22px}.dialog-head{padding-left:18px}
 }
 @media (max-width:360px){.brand{gap:4px}.social{width:26px}.icon-btn,.topbar .u8-fs{width:31px}.topbar{gap:6px;padding-left:8px}}
@@ -274,12 +274,15 @@ table.rec th br+*{font-weight:400}
 .knob-g:focus-visible{outline:none}.knob-g:focus-visible .knob{stroke:var(--focus);stroke-width:3px}
 .bl{fill:none;stroke-width:2.25px}
 .wall-ln{stroke:var(--line-1);stroke-width:1px}
+.gh{fill:none;stroke-width:1.75px;stroke-dasharray:1.5 5;stroke-linecap:round;opacity:.75}.gh-a{stroke:var(--s-a)}.gh-b{stroke:var(--s-b)}#heatSay{margin-top:10px}
 .gv{stroke-width:2.25px;opacity:.75}
 .guess{fill:var(--stage);stroke:var(--text-1);stroke-width:2.5px}
 .guess-hit{fill:transparent;cursor:grab;touch-action:none}.guess-g:focus-visible{outline:none}.guess-g:focus-visible .guess{stroke:var(--focus);stroke-width:4px}
 .tcard figure.fg{height:220px;position:relative}.tcard figure.fg>svg{position:absolute;inset:0;width:100%;height:100%}
 @media (max-width:1320px) and (min-width:761px){.u8-dock{gap:14px;padding-left:16px;padding-right:16px}.acts{gap:4px}.vctl .u8-seg button{min-width:40px;padding:0 7px}}
-@media (min-width:761px) and (max-width:1160px){#fast span{display:none}}
+@media (min-width:761px) and (max-width:1200px){#fast span{display:none}}
+@media (min-width:761px) and (max-width:1160px) and (min-height:560px){.u8-dock{flex-wrap:wrap;row-gap:10px}}
+@media (min-width:761px) and (max-width:960px){.u8-dock{gap:8px;padding-left:12px;padding-right:12px}.vctl .u8-seg button{min-width:34px;padding:0 5px}.acts{gap:0}#recBtn{margin:0 6px;padding:0 10px}#run{padding:0 12px}}
 @media (max-width:760px){
   .vctl{flex:1 1 40%;min-width:0}.acts{flex:1 0 100%;margin:0;gap:4px}.u8-sub{display:none!important}
   #fast span{display:none}#recBtn{padding:0 12px;margin-left:4px;margin-right:4px}
@@ -682,6 +685,7 @@ body{letter-spacing:0;line-height:1.6;word-break:keep-all;overflow-wrap:break-wo
     <div class="u8-dock" id="dock">
       <div class="vctl"><span class="u8-cap"><i class="mk a"></i>왼쪽 비커 (mL)</span><div class="u8-seg" id="segA" role="group" aria-label="왼쪽 비커의 물의 양"></div></div>
       <div class="vctl"><span class="u8-cap"><i class="mk b"></i>오른쪽 비커 (mL)</span><div class="u8-seg" id="segB" role="group" aria-label="오른쪽 비커의 물의 양"></div></div>
+      <div class="vctl ht"><span class="u8-cap">가열 세기</span><div class="u8-seg" id="heat" role="group" aria-label="가열 세기"><button type="button" data-v="0">보통</button><button type="button" data-v="1">세게</button></div></div>
       <div class="acts">
         <button type="button" class="u8-btn quiet" id="fast" aria-pressed="false"></button>
         <button type="button" class="u8-btn icon" id="undo" aria-label="되돌리기" title="되돌리기"></button>
@@ -695,8 +699,8 @@ body{letter-spacing:0;line-height:1.6;word-break:keep-all;overflow-wrap:break-wo
     <section><h3 class="u8-head">예상</h3><p id="predQ">물의 양이 많아지면 끓는 온도는</p>
       <div class="u8-seg pred" id="pred" role="group" aria-labelledby="predQ"><button type="button" data-p="high">높아져요</button><button type="button" data-p="same">같아요</button><button type="button" data-p="low">낮아져요</button></div>
       <p class="u8-say" id="predSay" hidden></p></section>
-    <section><h3 class="u8-head">기록</h3><div id="recTable"></div></section>
-    <details><summary>두 비커에서 같게 한 것</summary><p>불의 세기, 비커, 처음 온도(20&nbsp;°C), 공기의 압력(1기압)이 같아요. 물의 양만 달라요.</p></details>
+    <section><h3 class="u8-head">기록</h3><div id="recTable"></div><p class="u8-say ok" id="heatSay" hidden></p></section>
+    <details><summary>두 비커에서 같게 한 것</summary><p>가열 세기, 비커, 처음 온도(20&nbsp;°C), 공기의 압력(1기압)이 같아요. 물의 양만 달라요. ‘가열 세기’를 바꾸면 두 비커가 받는 열이 함께 달라져요.</p></details>
     <details><summary>실제 실험의 안전 약속</summary><p>보안경을 쓰고, 끓는 물과 가열판은 식을 때까지 손대지 않아요. 자세한 약속은 도움말에 있어요.</p></details>
   </aside>
 </section>
@@ -2222,19 +2226,20 @@ const Glass = (() => {
 
 /* ═══ 모형 ═══ 같은 불(1분에 물 1 mL마다 같은 열) · 처음 20 °C · 1기압 100 °C
    원래 식: 50 mL 20 + 4t, 100 mL 20 + 2t (t = 화면 초, 20초·40초에 끓음) → 축을 분으로: 1화면초 = 0.2분, 50 mL 4분 · 100 mL 8분 · 150 mL 12분(1:2:3) */
+/* h = 불의 세기(보통 1 · 세게 4/3). 1분에 받는 열에 곱한다 → 세게: 50·100·150 mL가 3·6·9분에 끓고, 끓는 동안 줄어드는 물도 4/3배. 끓는 온도는 그대로 100 °C */
 const Model = {
-  T0: 20, TB: 100, MAX: 16,
-  boilAt: v => v * 0.08,                                                        // 끓기 시작하는 시간(분)
-  temp(v, t) { return Math.min(100, 20 + 1000 / v * t); },                      // 1분에 1000/v °C
-  left(v, t) { return Math.max(0, v - 1.9 * Math.max(0, t - v * 0.08)); },     // 끓는 동안 줄어드는 물: 같은 열(4.2 kJ/분) ÷ 2.26 kJ/g ≒ 1.9 mL/분
-  fizz(v, t) { const T = Model.temp(v, t); return T >= 100 ? 1 : T > 70 ? (T - 70) / 30 * 0.3 : 0; },   // 100 °C 전에는 바닥의 작은 기포만
+  T0: 20, TB: 100, MAX: 16, STRONG: 4 / 3,
+  boilAt: (v, h = 1) => v * 0.08 / h,                                                        // 끓기 시작하는 시간(분)
+  temp(v, t, h = 1) { return Math.min(100, 20 + 1000 / v * t * h); },                      // 1분에 1000/v °C
+  left(v, t, h = 1) { return Math.max(0, v - 1.9 * h * Math.max(0, t - Model.boilAt(v, h))); },     // 끓는 동안 줄어드는 물: 같은 열(4.2 kJ/분) ÷ 2.26 kJ/g ≒ 1.9 mL/분
+  fizz(v, t, h = 1) { const T = Model.temp(v, t, h); return T >= 100 ? 1 : T > 70 ? (T - 70) / 30 * 0.3 : 0; },   // 100 °C 전에는 바닥의 작은 기포만
 };
 /* ═══ 장면 ═══ 비커·가열판(위) + 가열 곡선(아래). 본 화면·탐구 질문·이론 책자가 함께 쓴다. 1 = 1px, 기구만 mm 배율.
    HeatView(자리, { rigs:[mL…], names:[…], xmax, graph, reserve(아래 비울 높이), right(그래프 오른쪽 여백), given:[{v,k}], onVol(i,v), onView(t), limit() }) */
 function HeatView(host, o) {
   const { E, place } = Glass, svg = E('svg', { class: 'u8-scene', role: 'group', 'aria-label': o.label || '실험 장면', preserveAspectRatio: 'xMidYMid meet' });
   host.insertBefore(svg, host.firstChild);
-  let S = { v: (o.rigs || []).slice(), t: 0, on: false, view: null }, W = 0, H = 0, rig = null, plot = null, P = {}, geo = {};
+  let S = { v: (o.rigs || []).slice(), t: 0, on: false, view: null, h: 1, ghost: null }, W = 0, H = 0, rig = null, plot = null, P = {}, geo = {};
   const n = (o.rigs || []).length, K = ['a', 'b'], mm = n > 1 ? [-56, 56] : [0];
   const tag = i => (o.names ? o.names[i] : `물 ${S.v[i]} mL`);
 
@@ -2299,15 +2304,15 @@ function HeatView(host, o) {
     const ti = host.querySelector('.u8-title'); if (ti) { ti.style.visibility = ''; if (n && ti.offsetWidth && ti.offsetLeft + ti.offsetWidth + 14 > geo.cx + (mm[0] - 27) * geo.s) ti.style.visibility = 'hidden'; }   // 좁은 창: 제목이 온도계를 가리면 숨긴다(이름은 위 머리줄에 있다)
     draw();
   }
-  function curve(v, t) { const b = Model.boilAt(v); return t <= 0 ? [[0, 20]] : t < b ? [[0, 20], [t, Model.temp(v, t)]] : [[0, 20], [b, 100], [t, 100]]; }
+  function curve(v, t, h = 1) { const b = Model.boilAt(v, h); return t <= 0 ? [[0, 20]] : t < b ? [[0, 20], [t, Model.temp(v, t, h)]] : [[0, 20], [b, 100], [t, 100]]; }
   function draw() {
     const now = S.view == null ? S.t : S.view, full = o.full ? (o.xmax || 16) : S.t;
     if (rig) {
-      rig.hp.setHeat(S.on || now > 0 ? 1 : 0);   // 멈춤은 시간을 세운 것 — 불은 켜진 모습 그대로
+      rig.hp.setHeat(S.on || now > 0 ? (o.heat && S.h === 1 ? .62 : 1) : 0);   // 멈춤은 시간을 세운 것 — 불은 켜진 모습 그대로
       S.v.forEach((v, i) => {
-        const T = Model.temp(v, now), f = now > 0 ? Model.fizz(v, now) : 0;
-        rig.bk[i].setVol(Model.left(v, now)); rig.pr[i].setText(T.toFixed(1)); rig.bk[i].setBoil(f); rig.bk[i].setSteam(f >= 1 ? 1 : 0);
-        const q = P.tags[i], s = geo.s, ly = geo.py - rig.bk[i].level(Model.left(v, now)) * s;
+        const T = Model.temp(v, now, S.h), f = now > 0 ? Model.fizz(v, now, S.h) : 0, lv = Model.left(v, now, S.h);
+        rig.bk[i].setVol(lv); rig.pr[i].setText(T.toFixed(1)); rig.bk[i].setBoil(o.heat && S.h === 1 ? f * .8 : f); rig.bk[i].setSteam(f >= 1 ? (o.heat && S.h === 1 ? .75 : 1) : 0);
+        const q = P.tags[i], s = geo.s, ly = geo.py - rig.bk[i].level(lv) * s;
         const s1 = geo.small ? (o.names ? o.names[i] : v + ' mL') : tag(i); if (q.s !== s1) { q.s = s1; q.t.textContent = ''; if (geo.small && n > 1) E('tspan', { style: `fill:${i ? '#7FE0EA' : '#FFC465'}` }, q.t).textContent = i ? '◆ ' : '● '; E('tspan', {}, q.t).textContent = s1; }
         q.t.style.fill = geo.small ? '#FFFFFF' : n > 1 ? `var(--s-${K[i]})` : '';
         if (geo.small) q.t.style.stroke = '#2A313B';
@@ -2316,10 +2321,11 @@ function HeatView(host, o) {
       });
     }
     if (plot) {
-      const vs = o.series || S.v, ks = o.keys || K, same = vs.length > 1 && Math.abs(Model.temp(vs[0], now) - Model.temp(vs[1], now)) < 14;
+      const vs = o.series || S.v, ks = o.keys || K, same = vs.length > 1 && Math.abs(Model.temp(vs[0], now, S.h) - Model.temp(vs[1], now, S.h)) < 14;
+      if (o.heat) vs.forEach((v, i) => { const G = S.ghost && S.ghost.h !== S.h ? S.ghost : null; plot.line('q' + i, G ? curve(v, G.t, G.h) : [], `gh gh-${K[i]}`); });
       vs.forEach((v, i) => {
-        plot.line(ks[i], curve(v, full));
-        const T = Model.temp(v, now), up = vs.length > 1 && (v < vs[1 - i] || (v === vs[1 - i] && i === 0));
+        plot.line(ks[i], curve(v, full, S.h));
+        const T = Model.temp(v, now, S.h), up = vs.length > 1 && (v < vs[1 - i] || (v === vs[1 - i] && i === 0));
         plot.dot(ks[i], now, T, geo.small || o.noDotLabel ? '' : (o.names ? o.names[i] : `${v} mL`), same || (o.full && vs.length > 1) ? (up ? -12 : 14) : 0);
       });
       if (P.cur) { const x = plot.X(now), b = plot.box, act = (o.limit ? o.limit() : S.t) > 0; P.cur.setAttribute('d', `M${x} ${b[1]}V${b[3]}`); P.knob.setAttribute('cx', x); P.knob.setAttribute('cy', b[3] - 8.5); P.kg.setAttribute('display', act ? 'inline' : 'none'); P.hit.style.cursor = act ? '' : 'default'; P.kg.setAttribute('aria-valuemax', S.t.toFixed(1)); P.kg.setAttribute('aria-valuenow', now.toFixed(1)); P.kg.setAttribute('aria-valuetext', `${now.toFixed(1)}분`); }
@@ -2409,41 +2415,44 @@ const MINIS = {
   },
 };
 
-const APP_VERSION = '2.10', APP_DATE = '2026-12-27';
+const APP_VERSION = '2.20', APP_DATE = '2027-01-02';
 const UPDATES = [
-  { v: APP_VERSION, d: APP_DATE, t: ['비커와 가열판을 더 또렷하게 그리고, 기포와 김이 진짜처럼 올라와요.', '효과음을 넣었어요. 처음에는 꺼져 있고, 위쪽 소리 단추나 M을 누르면 켜져요.', '비커를 톡 치면 물이 출렁여요.'] },
+  { v: APP_VERSION, d: APP_DATE, t: ['가열 세기를 ‘보통’과 ‘세게’로 바꿀 수 있어요. 세게 데우면 끓는 온도도 높아지는지 확인해 보세요.', '바로 앞에 한 실험의 곡선이 흐린 점선으로 남아 두 번의 실험을 견줄 수 있어요.', '기록표에 가열 세기 칸이 생겼어요.'] },
+  { v: '2.10', d: '2026-12-27', t: ['비커와 가열판을 더 또렷하게 그리고, 기포와 김이 진짜처럼 올라와요.', '효과음을 넣었어요. 처음에는 꺼져 있고, 위쪽 소리 단추나 M을 누르면 켜져요.', '비커를 톡 치면 물이 출렁여요.'] },
   { v: '2.01', d: '2026-12-27', t: ['휴대폰을 가로로 눕혀도 비커와 그래프가 나란히 크게 보여요.', '끓기 전의 작은 기포가 무엇인지 이론 책자에 더 자세히 적었어요.'] },
   { v: '2.00', d: '2026-12-27', t: ['화면을 새로 만들어 비커와 그래프를 함께 볼 수 있어요.', '물의 양을 고르고, 기록표와 탐구 질문 세 개를 쓸 수 있어요.', '시간을 실제 실험에 가까운 분 단위로 고쳤어요.'] },
   { v: '1.00', d: '', t: ['물 50 mL와 100 mL의 가열 곡선을 견주는 첫 판이에요.'] },
 ];
 (() => {
   const { $, $$, icon, store, toast, announce } = SS, VOL = [50, 100, 150], name = i => i ? '오른쪽' : '왼쪽';
-  let v, t, view, on, fast, pred, tipDone, past = [], hv = null, rec = null, quest = null, said = [false, false];
+  let v, t, h, ghost, view, on, fast, pred, tipDone, past = [], hv = null, rec = null, quest = null, said = [false, false];
   const setT = (e, s) => { if (e.textContent !== s) e.textContent = s; };
+  const HN = x => x > 1 ? '세게' : '보통', HR = x => x > 1 ? '세게’로' : '보통’으로', boil = i => Model.boilAt(v[i], h);   // 가열 세기 이름 · 끓기 시작하는 시간
   function load() {
     const s = store.get('lab', {}) || {};
     v = Array.isArray(s.v) && s.v.every(x => VOL.includes(x)) && s.v.length === 2 ? s.v : [50, 100];
-    t = Math.max(0, Math.min(Model.MAX, +s.t || 0)); view = null; on = false; fast = !!s.fast; pred = store.get('pred', null); tipDone = !!store.get('tip', false); past = [];
-    said = v.map(x => t >= Model.boilAt(x));
+    t = Math.max(0, Math.min(Model.MAX, +s.t || 0)); h = s.h > 1 ? Model.STRONG : 1; ghost = s.ghost && s.ghost.h && s.ghost.t > 0 ? { h: s.ghost.h > 1 ? Model.STRONG : 1, t: Math.min(Model.MAX, +s.ghost.t) } : null; view = null; on = false; fast = !!s.fast; pred = store.get('pred', null); tipDone = !!store.get('tip', false); past = [];
+    said = v.map((x, i) => t >= boil(i));
   }
-  const save = () => store.set('lab', { v, t, fast });
-  const now = () => view == null ? t : view, boiled = i => t >= Model.boilAt(v[i]);
-  const push = () => { past.push({ v: v.slice(), t, view }); if (past.length > 30) past.shift(); };
+  const save = () => store.set('lab', { v, t, h, ghost, fast });
+  const now = () => view == null ? t : view, boiled = i => t >= boil(i);
+  const push = () => { past.push({ v: v.slice(), t, h, ghost, view }); if (past.length > 30) past.shift(); };
 
   /* ── 그리기 ── */
   function lineText() {
     if (view != null && view < t) return '그때의 비커예요. 점을 옮기며 온도를 견주어 보세요.';
+    if (t <= 0 && ghost && ghost.h !== h) return `흐린 점선은 ‘${HR(ghost.h)} 데운 곡선이에요. 다시 데워 견주어 보세요.`;
     if (t <= 0) return v[0] === v[1] ? '두 비커의 물의 양을 서로 다르게 골라 보세요.' : '‘가열하기’를 눌러 두 온도를 견주어 보세요.';
     if (t >= Model.MAX) return '그래프의 점을 끌면 그때의 비커를 다시 볼 수 있어요.';
     const a = boiled(0), b = boiled(1);
-    if (a && b) return '둘 다 끓어요. ‘기록하기’로 결과를 남겨 보세요.';
+    if (a && b) { const r = rec ? rec.rows() : [], has = (x, k) => r.some(q => q.v === x && (q.h > 1) === k); return t < Math.max(boil(0), boil(1)) + 1.2 ? '둘 다 끓어요. 계속 데우면 온도가 더 오르나요?' : !v.every(x => has(x, h > 1)) ? '둘 다 끓어요. ‘기록하기’로 결과를 남겨 보세요.' : !v.some(x => has(x, h <= 1)) ? `이번에는 가열 세기를 ‘${HR(h > 1 ? 1 : 2)} 바꾸어 보세요.` : '기록표에서 끓기 시작한 시간과 온도를 견주어 보세요.'; }
     if (a || b) return `${name(a ? 0 : 1)} 물이 끓기 시작했어요. 온도 숫자를 지켜보세요.`;
     return on ? '어느 쪽 온도가 더 빨리 오르는지 보세요.' : '잠깐 멈췄어요. ‘이어서 가열’을 누르면 계속돼요.';
   }
   function ui() {
     const n = now();
     setT($('#vTime'), n.toFixed(1));
-    ['A', 'B'].forEach((k, i) => { const e = $('#v' + k), s = `<i class="mk ${i ? 'b' : 'a'}"></i>${v[i]} mL <b>${Model.temp(v[i], n).toFixed(1)} °C</b>`; if (e._s !== s) { e._s = s; e.innerHTML = s; } });
+    ['A', 'B'].forEach((k, i) => { const e = $('#v' + k), s = `<i class="mk ${i ? 'b' : 'a'}"></i>${v[i]} mL <b>${Model.temp(v[i], n, h).toFixed(1)} °C</b>`; if (e._s !== s) { e._s = s; e.innerHTML = s; } });
     setT($('#line'), lineText());
     const r = $('#run'), st = on ? 'stop' : t >= Model.MAX ? 'again' : t > 0 ? 'more' : 'go';
     if (r.dataset.s !== st) { r.dataset.s = st; r.innerHTML = icon(on ? 'pause' : 'play') + `<span>${{ stop: '멈추기', again: '다시 가열', more: '이어서 가열', go: '가열하기' }[st]}</span>`; }
@@ -2451,11 +2460,12 @@ const UPDATES = [
   }
   function ctl() {
     ['segA', 'segB'].forEach((id, i) => $$(`#${id} button`).forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === v[i]))));
+    $$('#heat button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.v === '1') === h > 1)));
     const f = $('#fast'); f.setAttribute('aria-pressed', String(fast));
     $$('#pred button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === pred)));
     judge();
   }
-  function draw() { if (hv) hv.set({ v, t, view, on }); ui(); placeTip(); }
+  function draw() { if (hv) hv.set({ v, t, view, on, h, ghost }); ui(); placeTip(); }
   function placeTip() {
     const e = $('#tip'), show = !tipDone && t <= 0 && !!hv; e.hidden = !show; if (!show) return;
     const g = hv.geo(), s = g.s, x = g.cx - 21 * s, y = g.py - (2.4 + v[0] * 0.287) * s - 18, w = e.offsetWidth / 2 + 8, X = Math.max(w, x - Math.min(48, w - 26));
@@ -2466,20 +2476,26 @@ const UPDATES = [
   /* ── 예상과 결과 견주기: 물의 양이 다른 기록이 둘 이상일 때 본 것만 말한다 ── */
   function judge() {
     const e = $('#predSay'), rows = rec ? rec.rows().slice().sort((a, b) => a.v - b.v) : [];
-    e.hidden = !(pred && rows.length > 1); if (e.hidden) return;
+    const vs = [...new Set(rows.map(r => r.v))], hs = $('#heatSay'), both = vs.filter(x => rows.some(r => r.v === x && r.h > 1) && rows.some(r => r.v === x && !(r.h > 1))); hs.hidden = !both.length; if (both.length) setT(hs, `${both[0]}\u00a0mL의 물은 세게 가열하니 더 빨리 끓기 시작했지만, 끓는 온도는 100\u00a0°C로 같아요.`);
+    e.hidden = !(pred && vs.length > 1); if (e.hidden) return;
     const ok = pred === 'same'; e.className = 'u8-say ' + (ok ? 'ok' : 'no');
-    e.textContent = `${rows.map(r => r.v).join(' · ')} mL의 끓는 온도를 재어 보니 모두 100 °C예요. ${ok ? '예상과 같아요.' : '예상과 달라요. 그래프가 평평해진 높이를 다시 보세요.'}`;
+    e.textContent = `${vs.join(' · ')} mL의 끓는 온도를 재어 보니 모두 100 °C예요. ${ok ? '예상과 같아요.' : '예상과 달라요. 그래프가 평평해진 높이를 다시 보세요.'}`;
   }
 
   /* ── 조작 ── */
   function setVol(i, x) {
     if (v[i] === x) return;
     push(); touched(); const was = t > 0;
-    v = v.slice(); v[i] = x; t = 0; view = null; on = false; said = [false, false];
+    v = v.slice(); v[i] = x; t = 0; ghost = null; view = null; on = false; said = [false, false];
     ctl(); draw(); save();
     if (was) toast('물의 양을 바꿔서 20\u00a0°C부터 다시 시작해요.', { action: '되돌리기', onAction: undo }); else announce(`${name(i)} 비커 ${x} mL`);
   }
-  function undo() { const p = past.pop(); if (!p) return; v = p.v; t = p.t; view = p.view; on = false; said = v.map(x => t >= Model.boilAt(x)); ctl(); draw(); save(); }
+  function setHeat(x) {
+    if (h === x) return; push(); const was = t;
+    if (was > 0) ghost = { h, t: was }; h = x; t = 0; view = null; on = false; said = [false, false]; ctl(); draw(); save();
+    if (was > 0) toast('가열 세기를 바꿔서 20\u00a0°C부터 다시 시작해요.', { action: '되돌리기', onAction: undo }); else announce(`가열 세기 ${HN(h)}`);
+  }
+  function undo() { const p = past.pop(); if (!p) return; v = p.v; t = p.t; h = p.h; ghost = p.ghost; view = p.view; on = false; said = v.map((x, i) => t >= boil(i)); ctl(); draw(); save(); }
   function reset() { if (t <= 0) return; push(); t = 0; view = null; on = false; said = [false, false]; draw(); save(); announce('처음으로 돌아왔어요.'); }
   function run() {
     touched();
@@ -2489,14 +2505,14 @@ const UPDATES = [
   }
   function record() {
     const got = [0, 1].filter(boiled); if (!got.length) return;
-    [...new Set(got.map(i => v[i]))].forEach(x => rec.add({ v: x, tb: Model.boilAt(x), T: Model.TB }));
-    toast(`${[...new Set(got.map(i => v[i]))].join(' mL와 ')} mL의 결과를 기록했어요.`);
+    [...new Set(got.map(i => v[i]))].forEach(x => rec.add({ v: x, h, tb: Model.boilAt(x, h), T: Model.TB }));
+    toast(`${[...new Set(got.map(i => v[i]))].join(' mL와 ')} mL의 결과를 기록했어요.`); ui();
   }
   function step(dt) {
     if (SS.screen() === 'lab') {
       if (on) {
         t = Math.min(Model.MAX, t + dt * (fast ? 2 : 1));
-        [0, 1].forEach(i => { if (!said[i] && boiled(i)) { said[i] = true; if (hv) hv.ping(i); FX.play('ding', { r: 1 }); announce(`${name(i)} 비커의 물이 ${Model.boilAt(v[i])}분에 끓기 시작했어요. 온도는 100 °C예요.`); } });
+        [0, 1].forEach(i => { if (!said[i] && boiled(i)) { said[i] = true; if (hv) hv.ping(i); FX.play('ding', { r: 1 }); announce(`${name(i)} 비커의 물이 ${+boil(i).toFixed(1)}분에 끓기 시작했어요. 온도는 100 °C예요.`); } });
         if (t >= Model.MAX) { on = false; save(); }
         draw();
       }
@@ -2509,7 +2525,7 @@ const UPDATES = [
   const THEORY = [
     ['끓는점', '', '<p class="def">액체가 끓는 동안 일정하게 유지되는 온도를 끓는점이라고 해요.</p><p>1기압에서 물의 끓는점은 <b>100 °C</b>예요. 물이 끓으면 물속에서 수증기 기포가 계속 생겨 올라와요.</p><p>끓기 전에 보이는 작은 기포는 물에 녹아 있던 공기가 빠져나온 거예요. 아직 끓는 것이 아니에요.</p>'],
     ['가열 곡선 읽기', 'one', '<ul><li><b>올라가는 부분</b> — 받은 열이 물의 온도를 높여요.</li><li><b>평평한 부분</b> — 물이 끓고 있어요. 받은 열이 액체를 기체로 바꾸는 데 쓰여서 온도가 더 오르지 않아요.</li></ul>'],
-    ['물의 양과 끓는점', 'two', '<p>같은 불로 데우면 물의 양이 많을수록 온도가 천천히 올라 끓기 시작할 때까지 오래 걸려요. 데워야 할 물이 많기 때문이에요.</p><p>하지만 <b>끓는 온도는 물의 양과 관계없이 같아요.</b> 끓는 동안 물이 줄어들어도 온도는 그대로예요.</p>'],
+    ['물의 양과 끓는점', 'two', '<p>같은 불로 데우면 물의 양이 많을수록 온도가 천천히 올라 끓기 시작할 때까지 오래 걸려요. 데워야 할 물이 많기 때문이에요.</p><p>하지만 <b>끓는 온도는 물의 양과 관계없이 같아요.</b> 끓는 동안 물이 줄어들어도 온도는 그대로예요.</p><p>세게 가열하면 1분 동안 받는 열이 많아져 더 빨리 끓기 시작하고, 끓는 동안 물도 더 빨리 줄어들어요. 그래도 공기의 압력이 같으면 <b>끓는 온도는 같아요.</b></p>'],
     ['끓는점은 물질의 특성', '', '<p>끓는점은 물질의 종류에 따라 달라요. 1기압에서 물은 100 °C, 에탄올은 약 78 °C예요. 압력이 같으면 같은 물질의 끓는점은 양이 달라도 같아요. 그래서 끓는점은 물질을 구별하는 데 쓸 수 있어요.</p><p>공기의 압력이 달라지면 끓는점도 달라져요. 높은 산에서는 압력이 낮아 물이 100 °C보다 낮은 온도에서 끓어요.</p>'],
   ];
   const theory = () => THEORY.map(c => `<article class="tcard"><h3>${c[0]}</h3>${c[1] ? `<figure class="fg" data-fig="${c[1]}"></figure>` : ''}${c[2]}</article>`).join('');
@@ -2520,26 +2536,27 @@ const UPDATES = [
   $('#fast').innerHTML = icon('fast') + '<span>빠르게</span>'; $('#fast').setAttribute('aria-label', '두 배 빠르게 보기'); $('#fast').title = '두 배 빠르게 보기';
   ['segA', 'segB'].forEach((id, i) => { $('#' + id).innerHTML = VOL.map(x => `<button type="button" data-v="${x}">${x}</button>`).join(''); $('#' + id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) setVol(i, +b.dataset.v); }); });
   $('#run').addEventListener('click', run); $('#reset').addEventListener('click', reset); $('#undo').addEventListener('click', undo); $('#recBtn').addEventListener('click', record);
+  $('#heat').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setHeat(b.dataset.v === '1' ? Model.STRONG : 1); });
   $('#fast').addEventListener('click', () => { fast = !fast; ctl(); save(); });
   $('#pred').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pred = b.dataset.p; store.set('pred', pred); ctl(); });
 
   const relay = () => { if (SS.screen() === 'lab') { if (!hv) mkView(); else hv.resize(); draw(); } else if (quest) quest.resize(); };
   function mkView() {
-    hv = HeatView($('#stage'), { rigs: v, xmax: Model.MAX, reserve: s => s && innerWidth <= 760 ? 6 : 58, label: '같은 가열판 위의 두 비커와 가열 곡선', onVol: setVol, limit: () => t, onView: x => { if (on) { on = false; save(); } touched(); view = x >= t ? null : x; draw(); } });
+    hv = HeatView($('#stage'), { rigs: v, heat: true, xmax: Model.MAX, reserve: s => s && innerWidth <= 760 ? 6 : 58, label: '같은 가열판 위의 두 비커와 가열 곡선', onVol: setVol, limit: () => t, onView: x => { if (on) { on = false; save(); } touched(); view = x >= t ? null : x; draw(); } });
   }
   SS.init({
     id: 'Comparison-of-boiling-points-of-water', title: '물의 양에 따른 끓는점 비교', file: '물의양에따른끓는점비교', version: APP_VERSION, date: APP_DATE, updates: UPDATES,
     screens: [{ id: 'lab', label: '끓는점 비교', icon: 'flask' }, { id: 'quiz', label: '탐구 질문', icon: 'quiz' }],
     theory, onTheoryOpen: theoryFigs,
     help: {
-      how: '<ol><li>비커의 수면을 끌거나 아래 단추를 눌러 두 비커의 물의 양을 정해요.</li><li>‘가열하기’를 누르면 비커와 가열 곡선이 함께 움직여요. 화면의 1초가 실제 1분이에요.</li><li>그래프의 점을 끌면 그때의 비커와 온도를 다시 볼 수 있어요.</li><li>물이 끓으면 ‘기록하기’로 표에 남기고, 물의 양을 바꾸어 견주어 보세요.</li></ol><h3>실제 실험의 안전 약속</h3><ul><li>보안경과 실험복을 입고 긴 머리는 묶어요.</li><li>끓는 물의 김과 뜨거운 비커, 가열판에 손대지 않아요.</li><li>온도계가 비커 바닥에 닿지 않게 하고, 끓임쪽을 넣어 갑자기 끓어 넘치지 않게 해요.</li></ul>',
+      how: '<ol><li>비커의 수면을 끌거나 아래 단추를 눌러 두 비커의 물의 양을 정해요.</li><li>‘가열하기’를 누르면 비커와 가열 곡선이 함께 움직여요. 화면의 1초가 실제 1분이에요.</li><li>그래프의 점을 끌면 그때의 비커와 온도를 다시 볼 수 있어요.</li><li>물이 끓으면 ‘기록하기’로 표에 남기고, 물의 양을 바꾸어 견주어 보세요.</li><li>‘가열 세기’를 바꾸면 앞에서 데운 곡선이 흐린 점선으로 남아 있어 견줄 수 있어요.</li></ol><h3>실제 실험의 안전 약속</h3><ul><li>보안경과 실험복을 입고 긴 머리는 묶어요.</li><li>끓는 물의 김과 뜨거운 비커, 가열판에 손대지 않아요.</li><li>온도계가 비커 바닥에 닿지 않게 하고, 끓임쪽을 넣어 갑자기 끓어 넘치지 않게 해요.</li></ul>',
       keys: '<kbd>Space</kbd> 가열하기·멈추기 · 수면과 그래프의 점은 <kbd>←</kbd> <kbd>→</kbd>',
-      model: '<ul><li>두 비커의 물이 1분에 받는 열은 같다고 보았어요. 비커를 데우는 열과 밖으로 나가는 열은 계산하지 않았어요.</li><li>처음 온도는 20 °C, 공기의 압력은 1기압이에요. 실제 교실에서는 압력에 따라 끓는 온도가 조금 다를 수 있어요.</li><li>끓기 시작하는 시간은 50 mL에 4분, 100 mL에 8분, 150 mL에 12분으로 정했어요. 실제 시간은 불의 세기에 따라 달라요.</li><li>끓는 동안에는 1분에 약 1.9 mL씩 줄어들어요.</li></ul>',
+      model: '<ul><li>두 비커의 물이 1분에 받는 열은 같다고 보았어요. 비커를 데우는 열과 밖으로 나가는 열은 계산하지 않았어요.</li><li>처음 온도는 20 °C, 공기의 압력은 1기압이에요. 실제 교실에서는 압력에 따라 끓는 온도가 조금 다를 수 있어요.</li><li>끓기 시작하는 시간은 50 mL에 4분, 100 mL에 8분, 150 mL에 12분으로 정했어요. ‘세게’는 1분에 받는 열을 ‘보통’의 4/3배로 두어 3분, 6분, 9분에 끓기 시작해요. 실제 시간은 가열 기구에 따라 달라요.</li><li>끓는 동안에는 1분에 약 1.9 mL씩(‘세게’는 약 2.5 mL씩) 줄어들어요.</li></ul>',
       source: '<p>그림과 계산은 송쌤과학에서 만들었어요. 글꼴은 페이퍼로지(SIL Open Font License 1.1)예요.</p>',
     },
     capture: s => s === 'lab' && hv ? { svg: hv.svg, title: '물의 양에 따른 끓는점 비교', flashEl: $('#stage'),
-      cond: `왼쪽 ${v[0]} mL · 오른쪽 ${v[1]} mL · 같은 세기의 불 · 처음 온도 20 °C · 1기압`,
-      state: `지난 시간 ${now().toFixed(1)}분 · ` + [0, 1].map(i => `${name(i)} ${Model.temp(v[i], now()).toFixed(1)} °C${now() >= Model.boilAt(v[i]) ? `(${Model.boilAt(v[i])}분에 끓기 시작)` : ''}`).join(' · ') } : null,
+      cond: `왼쪽 ${v[0]} mL · 오른쪽 ${v[1]} mL · 가열 세기 ${HN(h)} · 처음 온도 20 °C · 1기압`,
+      state: `지난 시간 ${now().toFixed(1)}분 · ` + [0, 1].map(i => `${name(i)} ${Model.temp(v[i], now(), h).toFixed(1)} °C${now() >= boil(i) ? `(${+boil(i).toFixed(1)}분에 끓기 시작)` : ''}`).join(' · ') } : null,
     onScreen: (id, prev) => { if (!quest) return; if (prev === 'lab' && id !== 'lab' && on) { on = false; save(); } if (id === 'quiz') quest.render(); requestAnimationFrame(relay); },
     onResize: relay,
     onKey: e => { if (e.key === ' ' && SS.screen() === 'lab' && !(e.target.closest && e.target.closest('button,a,input,summary'))) { e.preventDefault(); run(); } },
@@ -2547,20 +2564,21 @@ const UPDATES = [
     onWipe: () => { store.del('lab'); store.del('pred'); load(); rec.wipe(); quest.wipe(); ctl(); draw(); },
   });
   load();
-  rec = Record.create({ key: 'rec', table: $('#recTable'), num: false, caption: '물의 양에 따른 끓는점 기록', max: 6, same: (a, b) => a.v === b.v, sort: (a, b) => a.v - b.v,
-    cols: [{ key: 'v', label: '물의 양', unit: 'mL' }, { key: 'tb', label: '끓기 시작', unit: '분', fmt: x => x.toFixed(1) }, { key: 'T', label: '끓는 온도', unit: '°C' }],
+  { const q = store.get('rec', null); if (q && Array.isArray(q.rows)) { q.rows.forEach(r => { if (r.h == null) r.h = 1; }); store.set('rec', q); } }   // 앞 판에서 남긴 기록에 새 칸을 채운다
+  rec = Record.create({ key: 'rec', table: $('#recTable'), num: false, caption: '물의 양에 따른 끓는점 기록', max: 6, same: (a, b) => a.v === b.v && a.h > 1 === b.h > 1, sort: (a, b) => a.v - b.v || (a.h > 1) - (b.h > 1),
+    cols: [{ key: 'v', label: '물의 양', unit: 'mL' }, { key: 'h', label: '가열 세기', fmt: HN }, { key: 'tb', label: '끓기 시작', unit: '분', fmt: x => x.toFixed(1) }, { key: 'T', label: '끓는 온도', unit: '°C' }],
     empty: '아직 기록이 없어요. 물이 끓으면 ‘기록하기’를 눌러 보세요.', onChange: () => setTimeout(judge, 0) });
   quest = Quest.create({ mount: $('#screen-quiz'), questions: QUESTIONS, minis: MINIS, onProgress: (n, N) => SS.tabBadge('quiz', n ? `${n}/${N}` : ''), onReport: SS.openReport });
   Report.init({ title: '물의 양에 따른 끓는점 비교', file: '물의양에따른끓는점비교', quest,
     records: [{ label: '끓는점 기록표', title: '물의 양에 따른 끓기 시작한 시간과 끓는 온도', has: () => rec.rows().length > 0, html: () => rec.printHtml() }],
     worksheet: { sections: [
       { title: '예상하기', html: '<p>물의 양이 많아지면 끓는 온도는 (높아진다 · 같다 · 낮아진다)고 생각한다.</p>' },
-      { title: '기록하기', html: `<table class="pv-t ws"><thead><tr><th>물의 양(mL)</th><th>끓기 시작한 시간(분)</th><th>끓는 온도(°C)</th></tr></thead><tbody>${VOL.map(x => `<tr><td>${x}</td><td></td><td></td></tr>`).join('')}</tbody></table>` }],
-    key: ['기록하기: 50 mL — 4분, 100 °C / 100 mL — 8분, 100 °C / 150 mL — 12분, 100 °C'] } });
+      { title: '기록하기', html: `<table class="pv-t ws"><thead><tr><th>물의 양(mL)</th><th>가열 세기</th><th>끓기 시작한 시간(분)</th><th>끓는 온도(°C)</th></tr></thead><tbody>${[[50, '보통'], [100, '보통'], [100, '세게']].map(([x, k]) => `<tr><td>${x}</td><td>${k}</td><td></td><td></td></tr>`).join('')}</tbody></table>` }],
+    key: ['기록하기: 50 mL — 4분, 100 °C / 100 mL — 8분, 100 °C / 100 mL(세게) — 6분, 100 °C'] } });
   ctl(); if (SS.screen() === 'quiz') quest.render(); relay(); ui();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeTip);
   SS.loop(step);
-  window.LabTest = { state: () => ({ v, t, view, on, fast, pred, past: past.length }), jump(x) { t = Math.min(Model.MAX, x); said = v.map(q => t >= Model.boilAt(q)); draw(); }, Model };
+  window.LabTest = { state: () => ({ v, t, view, on, fast, pred, past: past.length }), jump(x) { t = Math.min(Model.MAX, x); said = v.map((q, i) => t >= boil(i)); draw(); }, Model };
 })();
 
 </script>
